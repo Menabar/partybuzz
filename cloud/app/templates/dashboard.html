@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — PartyBuzz{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="user-info">
+        <h2>{{ user.name }}</h2>
+        <p>{{ user.email }}</p>
+    </div>
+
+    <h3 style="margin-bottom: 1rem;">My Games</h3>
+
+    {% if purchases %}
+    <div class="game-grid">
+        {% for p in purchases %}
+        <div class="game-card">
+            <h3>{{ p.title }}</h3>
+            <p>{{ p.description }}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="badge badge-owned">Owned</span>
+                <span class="version">v{{ p.version }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card center">
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">You haven't purchased any games yet.</p>
+        <a href="/catalog" class="btn btn-primary">Browse Games</a>
+    </div>
+    {% endif %}
+
+    <div class="card mt-3">
+        <h3 style="margin-bottom: 0.5rem;">Host App Setup</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">
+            Run the host app and log in with your account to download your purchased games:
+        </p>
+        <code style="display: block; background: var(--bg); padding: 0.8rem; border-radius: 8px; font-size: 0.85rem; color: var(--accent);">
+            python app/main.py --login
+        </code>
+    </div>
+</div>
+{% endblock %}

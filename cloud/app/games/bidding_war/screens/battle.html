@@ -1,0 +1,152 @@
+<style>
+    .battle-hud { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; }
+    .battle-vehicle { font-size:1rem; font-weight:bold; }
+    .battle-timer { font-size:0.9rem; opacity:0.7; }
+    .hp-bar-outer {
+        width:100%; height:20px; background:rgba(255,255,255,0.1);
+        border-radius:10px; overflow:hidden; margin-bottom:0.5rem;
+    }
+    .hp-bar-inner {
+        height:100%; background:linear-gradient(90deg,#ff4c4c,#4cff4c);
+        border-radius:10px; transition:width 0.15s;
+    }
+    .hp-text { text-align:center; font-size:0.85rem; margin-bottom:0.75rem; }
+    .status-msg { text-align:center; font-weight:bold; margin-bottom:0.5rem; font-size:0.9rem; }
+    .shield-msg { color:#4cabff; }
+    .stunned-msg { color:#ffcc00; }
+    .dead-msg { color:#ff4c4c; font-size:1.2rem; }
+
+    .dpad { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; max-width:220px; margin:0 auto 0.75rem; }
+    .dpad-btn {
+        padding:1rem; font-size:1.4rem; font-weight:bold;
+        border:none; border-radius:12px; cursor:pointer;
+        background:linear-gradient(45deg,#4cabff,#4c6bff);
+        color:#fff; font-family:inherit;
+    }
+    .dpad-btn:active { transform:scale(0.93); }
+    .dpad-spacer { visibility:hidden; }
+
+    .weapons-row {
+        display:flex; gap:6px; flex-wrap:wrap; justify-content:center;
+        margin-top:0.5rem;
+    }
+    .weapon-btn {
+        padding:8px 12px; font-size:0.85rem; border:none; border-radius:10px;
+        cursor:pointer; background:linear-gradient(45deg,#e6a817,#ff6600);
+        color:#000; font-family:inherit; font-weight:bold;
+        display:flex; align-items:center; gap:4px;
+    }
+    .weapon-btn:active { transform:scale(0.93); }
+    .weapon-btn.used { opacity:0.3; cursor:default; pointer-events:none; }
+    .weapon-btn.pea {
+        background:linear-gradient(45deg,#666,#888);
+        color:#fff;
+    }
+</style>
+
+<div class="card">
+    <div class="battle-hud">
+        <span class="battle-vehicle" id="vehicleLabel">{{vehicle_emoji}} {{vehicle}}</span>
+        <span class="battle-timer" id="timer">60s</span>
+    </div>
+
+    <div class="hp-bar-outer">
+        <div class="hp-bar-inner" id="hpBar" style="width:100%"></div>
+    </div>
+    <div class="hp-text"><span id="hpVal">{{hp}}</span> / {{max_hp}} HP</div>
+
+    <div id="statusArea"></div>
+
+    <div class="dpad" id="dpadArea">
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" data-dir="up">^</button>
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" data-dir="left">&lt;</button>
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" data-dir="right">&gt;</button>
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" data-dir="down">v</button>
+        <div class="dpad-spacer"></div>
+    </div>
+
+    <div class="weapons-row" id="weaponsRow"></div>
+</div>
+
+<script>
+    const weapons = JSON.parse('{{weapons_json}}');
+    const maxHp = parseInt('{{max_hp}}');
+    const hpBar = document.getElementById('hpBar');
+    const hpVal = document.getElementById('hpVal');
+    const timer = document.getElementById('timer');
+    const statusArea = document.getElementById('statusArea');
+    const weaponsRow = document.getElementById('weaponsRow');
+    const dpadArea = document.getElementById('dpadArea');
+
+    // D-pad
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            window.send({ type: 'direction', dir: btn.dataset.dir });
+        });
+    });
+
+    // Build weapon buttons
+    const weaponBtns = [];
+    weapons.forEach(w => {
+        const btn = document.createElement('button');
+        btn.className = 'weapon-btn';
+        btn.textContent = w.emoji + ' ' + w.name;
+        btn.dataset.index = w.index;
+        btn.addEventListener('click', () => {
+            if (btn.classList.contains('used')) return;
+            window.send({ type: 'fire', weapon_index: w.index });
+        });
+        weaponsRow.appendChild(btn);
+        weaponBtns.push({ btn, index: w.index });
+    });
+
+    // Pea shooter (always available)
+    const peaBtn = document.createElement('button');
+    peaBtn.className = 'weapon-btn pea';
+    peaBtn.textContent = '\uD83D\uDD2B Pea';
+    peaBtn.addEventListener('click', () => {
+        window.send({ type: 'fire', weapon_index: -1 });
+    });
+    weaponsRow.appendChild(peaBtn);
+
+    // Live data updates
+    window.onGameData = (msg) => {
+        if (msg.hp !== undefined) {
+            hpVal.textContent = msg.hp;
+            const pct = Math.max(0, (msg.hp / maxHp) * 100);
+            hpBar.style.width = pct + '%';
+            if (pct < 30) hpBar.style.background = '#ff4c4c';
+            else if (pct < 60) hpBar.style.background = 'linear-gradient(90deg,#ff6600,#ffcc00)';
+            else hpBar.style.background = 'linear-gradient(90deg,#ff4c4c,#4cff4c)';
+        }
+        if (msg.time_left !== undefined) {
+            timer.textContent = Math.ceil(msg.time_left) + 's';
+        }
+
+        // Update weapon used states
+        if (msg.inventory) {
+            msg.inventory.forEach(inv => {
+                const wb = weaponBtns.find(w => w.index === inv.index);
+                if (wb && inv.used) wb.btn.classList.add('used');
+            });
+        }
+
+        // Status messages
+        let statusHtml = '';
+        if (msg.alive === false) {
+            statusHtml = '<div class="status-msg dead-msg">DESTROYED!</div>';
+            dpadArea.style.opacity = '0.3';
+            dpadArea.style.pointerEvents = 'none';
+            weaponsRow.style.opacity = '0.3';
+            weaponsRow.style.pointerEvents = 'none';
+        } else {
+            if (msg.shield) statusHtml += '<div class="status-msg shield-msg">SHIELD ACTIVE</div>';
+            if (msg.stunned) statusHtml += '<div class="status-msg stunned-msg">STUNNED!</div>';
+        }
+        statusArea.innerHTML = statusHtml;
+    };
+</script>

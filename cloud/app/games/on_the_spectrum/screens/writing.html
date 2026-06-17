@@ -1,0 +1,63 @@
+<style>
+    .write-form { max-width: 340px; width: 100%; margin: 0 auto; }
+    .write-form input, .write-form textarea {
+        width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 10px; padding: 0.75rem; color: #e0e0e0; font-size: 1rem;
+        font-family: inherit; margin-bottom: 0.75rem; outline: none;
+    }
+    .write-form textarea { resize: vertical; min-height: 80px; }
+    .write-form input:focus, .write-form textarea:focus { border-color: #fca311; }
+    .label-row { display: flex; gap: 8px; }
+    .label-row input { flex: 1; }
+    .remaining { text-align: center; opacity: 0.5; font-size: 0.85rem; margin-top: 0.5rem; }
+    .submitted-msg { text-align: center; color: #2ecc71; font-weight: bold; margin-top: 1rem; }
+</style>
+
+<div class="card" style="padding: 1.5rem; text-align: center;">
+    <h2 style="margin-bottom: 0.25rem;">Write Your Questions</h2>
+    <p style="opacity: 0.6; margin-bottom: 1rem;">Create {{questions_needed}} spectrum questions</p>
+
+    <div class="write-form" id="writeForm">
+        <textarea id="questionText" placeholder="e.g., How scary are spiders?" maxlength="200"></textarea>
+
+        <div class="label-row">
+            <input type="text" id="lowLabel" placeholder="Low end (e.g., Not at all)" maxlength="40">
+            <input type="text" id="highLabel" placeholder="High end (e.g., Terrifying)" maxlength="40">
+        </div>
+
+        <button class="btn" id="submitBtn" onclick="submitQuestion()">Submit Question</button>
+        <div class="remaining" id="remainingText">{{questions_needed}} remaining</div>
+    </div>
+
+    <div id="doneMsg" class="submitted-msg" style="display:none;">
+        All questions submitted! Waiting for others...
+    </div>
+</div>
+
+<script>
+    let remaining = parseInt('{{questions_needed}}');
+
+    function submitQuestion() {
+        const text = document.getElementById('questionText').value.trim();
+        if (!text) return;
+        const low = document.getElementById('lowLabel').value.trim() || '1';
+        const high = document.getElementById('highLabel').value.trim() || '100';
+
+        window.send({ type: 'submit_question', text: text, low_label: low, high_label: high });
+
+        document.getElementById('questionText').value = '';
+        document.getElementById('lowLabel').value = '';
+        document.getElementById('highLabel').value = '';
+    }
+
+    window.onGameData = function(msg) {
+        if (msg.remaining !== undefined) {
+            remaining = msg.remaining;
+            document.getElementById('remainingText').textContent = remaining + ' remaining';
+            if (remaining <= 0) {
+                document.getElementById('writeForm').style.display = 'none';
+                document.getElementById('doneMsg').style.display = 'block';
+            }
+        }
+    };
+</script>

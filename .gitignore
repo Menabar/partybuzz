@@ -1,0 +1,10 @@
+Godot/*
+Godot
+*.import
+.env
+claude.md
+todo.md
+audio_todo.md
+diagrams
+.claude
+node_modules/

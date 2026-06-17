@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Corrupt A Vegan</title>
+    <link rel="stylesheet" href="game.css">
+</head>
+<body>
+    <div class="background">
+        <button id="backBtn" class="back-btn">Back</button>
+        <div class="game-container">
+            <div class="players-panel">
+                <h2>Players</h2>
+                <ul id="playerList"></ul>
+            </div>
+            <div class="center-panel">
+                <h1 id="gameTitle" class="game-title"></h1>
+                <div id="phaseDisplay" class="phase-display">
+                    <h1 id="phaseTitle">Waiting for players...</h1>
+                    <p id="phaseSubtitle"></p>
+                    <div id="phaseDetail" class="phase-detail"></div>
+                </div>
+                <button id="startGameBtn" class="start-game-btn" style="display:none;">Start Game</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<style>
+    .spectrum-bar {
+        position: relative; height: 36px; border-radius: 18px; margin: 1rem 0 2rem;
+        background: linear-gradient(to right, #e74c3c, #f39c12, #2ecc71, #3498db, #9b59b6);
+    }
+    .marker {
+        position: absolute; top: -6px; width: 4px; height: 48px;
+        border-radius: 2px; transform: translateX(-50%);
+    }
+    .marker-label {
+        position: absolute; transform: translateX(-50%);
+        padding: 2px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;
+        white-space: nowrap;
+    }
+    .target-marker { background: #fff; }
+    .target-label { top: -28px; background: #fff; color: #000; }
+    .guess-marker { background: #fca311; width: 3px; }
+    .guess-label { top: 50px; background: rgba(252,163,17,0.2); color: #fca311; font-size: 0.65rem; }
+    .score-row {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+        font-size: 0.9rem;
+    }
+    .score-points { color: #fca311; font-weight: 700; }
+</style>
+
+<div class="card" style="padding: 1.5rem;">
+    <div id="resultContent"></div>
+</div>
+
+<script>
+    const result = JSON.parse('{{result_json}}');
+    const scoreboard = JSON.parse('{{scoreboard_json}}');
+    const container = document.getElementById('resultContent');
+
+    let html = '';
+    html += '<h2 style="text-align:center;margin-bottom:0.25rem;">' + result.question.text + '</h2>';
+    html += '<p style="text-align:center;opacity:0.6;margin-bottom:0.5rem;">Clue: <strong style="color:#fca311;">"' + result.clue + '"</strong></p>';
+    html += '<p style="text-align:center;opacity:0.5;font-size:0.85rem;">by ' + result.clue_giver_name + ' &middot; target picked by ' + result.picker_name + '</p>';
+
+    // Spectrum with markers
+    html += '<div class="spectrum-bar">';
+    html += '<div class="marker target-marker" style="left:' + result.target + '%;"></div>';
+    html += '<div class="marker-label target-label" style="left:' + result.target + '%;">Target: ' + result.target + '</div>';
+
+    result.guesses.forEach(function(g, i) {
+        const offset = 50 + (i * 16);
+        html += '<div class="marker guess-marker" style="left:' + g.guess + '%;"></div>';
+        html += '<div class="marker-label guess-label" style="left:' + g.guess + '%;top:' + offset + 'px;">' + g.player_name + ': ' + g.guess + '</div>';
+    });
+    html += '</div>';
+
+    // Scores
+    html += '<h3 style="margin-top:2.5rem;margin-bottom:0.5rem;">Scores</h3>';
+    result.guesses.forEach(function(g) {
+        html += '<div class="score-row"><span>' + g.player_name + ' (guessed ' + g.guess + ')</span><span class="score-points">+' + g.score + '</span></div>';
+    });
+    html += '<div class="score-row"><span>' + result.clue_giver_name + ' (clue giver)</span><span class="score-points">+' + result.clue_giver_score + '</span></div>';
+
+    // Leaderboard
+    html += '<h3 style="margin-top:1.5rem;margin-bottom:0.5rem;">Leaderboard</h3>';
+    scoreboard.forEach(function(p, i) {
+        html += '<div class="score-row"><span>' + (i + 1) + '. ' + p.name + '</span><span class="score-points">' + p.score + '</span></div>';
+    });
+
+    container.innerHTML = html;
+</script>

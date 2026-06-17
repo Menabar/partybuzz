@@ -1,0 +1,19 @@
+<div class="card" style="text-align:center;">
+    <h2 style="margin-bottom:1rem;">Waiting for Host</h2>
+    <p style="margin-bottom:1.5rem; opacity:0.7;">The host hasn't selected a game yet.<br>You'll join automatically when they do.</p>
+    <button class="btn" id="retryBtn" onclick="doRetry()">Try Again</button>
+</div>
+
+<script>
+    function doRetry() {
+        window.send({ type: 'join', code: '{{code}}' });
+    }
+
+    // Auto-retry every 3 seconds
+    var retryTimer = setTimeout(doRetry, 3000);
+
+    // Cancel the auto-retry if user manually clicks Try Again
+    document.getElementById('retryBtn').addEventListener('click', function() {
+        clearTimeout(retryTimer);
+    });
+</script>

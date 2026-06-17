@@ -1,0 +1,36 @@
+{
+  "id": "penne_for_your_thoughts",
+  "title": "Penne For Your Thoughts",
+  "description": "Social prediction game — craft questions to split the group at a target ratio",
+  "version": "0.1.0",
+  "playable": false,
+  "dev": {
+    "status": "wip",
+    "concept": {
+      "summary": "Each round, one player (the questioner) gets a target percentage split and must craft a question that divides the other players at exactly that ratio. The closer the actual split matches the target, the more points they earn.",
+      "round_types": {
+        "given_question": "Game provides a question, questioner writes 2-4 answer choices",
+        "given_answers": "Game provides answer choices, questioner writes the question",
+        "free_form": "Questioner writes both question and answers from scratch"
+      },
+      "phases": "LOBBY → PICK_QUESTIONER → QUESTION_CRAFTING → ANSWERING → RESULTS → (loop or END)",
+      "difficulty_ramp": "Early: 50/50 with 2 options (Type A/B). Mid: 60/40, 70/30. Late: 3-4 options, Type C introduced.",
+      "scoring": "TBD — questioner scores based on closeness of actual split to target"
+    },
+    "done": [
+      "Game concept defined (social prediction / split-the-group)",
+      "Three round types (given_question, given_answers, free_form)",
+      "Phase structure (LOBBY, PICK_QUESTIONER, QUESTION_CRAFTING, ANSWERING, RESULTS, END)",
+      "Framework boilerplate (models, session, game, router)"
+    ],
+    "todo": [
+      "Question/answer bank (prompts.json)",
+      "Game logic (round type selection, target split progression, difficulty ramp)",
+      "Phone screens (questioner, answering, answered, results)",
+      "TV display integration",
+      "Timer system for question crafting + answering",
+      "Scoring refinement",
+      "Integration tests"
+    ]
+  }
+}

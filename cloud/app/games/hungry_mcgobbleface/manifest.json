@@ -1,0 +1,20 @@
+{
+  "id": "hungry_mcgobbleface",
+  "title": "Hungry McGobbleface",
+  "description": "Multiplayer Pacman — eat or be eaten",
+  "version": "1.0.0",
+  "playable": true,
+  "dev": {
+    "status": "complete",
+    "done": [
+      "Game logic (grid, movement, collisions, scoring, power pellets)",
+      "Session loop (role_reveal, playing with tick loop, round_end, end)",
+      "Phone screens (role, playing with joystick)",
+      "21x21 maze with dots, walls, and power pellets"
+    ],
+    "todo": [
+      "TV display (game screen not wired up)",
+      "Integration tests"
+    ]
+  }
+}

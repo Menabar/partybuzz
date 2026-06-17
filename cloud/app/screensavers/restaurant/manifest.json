@@ -1,0 +1,10 @@
+{
+  "id": "restaurant",
+  "title": "Restaurant",
+  "description": "A cozy restaurant scene — ambient chatter and clinking glasses",
+  "version": "0.1.0",
+  "playable": true,
+  "free": true,
+  "no_account": true,
+  "category": "scene"
+}

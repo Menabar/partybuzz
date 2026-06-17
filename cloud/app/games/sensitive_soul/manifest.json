@@ -1,0 +1,29 @@
+{
+  "id": "sensitive_soul",
+  "title": "Sensitive Soul",
+  "description": "Guide a wobbly ghost through an obstacle course — everyone controls it at once",
+  "version": "0.3.0",
+  "playable": false,
+  "dev": {
+    "status": "skeleton",
+    "done": [
+      "Game logic (wobble physics, shared input, collision, HP, auto-scroll)",
+      "Session loop (ready countdown, playing tick loop, end)",
+      "Phone screen (d-pad with hold-to-nudge, HP bar, progress)",
+      "Level framework (JSON format, preset levels, procedural generation)",
+      "Per-level physics overrides (HP, scroll speed, wobble, damage)",
+      "3 preset courses (classic, easy, gauntlet) + branches",
+      "Procedural level generation (easy/medium/hard/extreme difficulty)",
+      "Roles mode (push_left, push_right, brake, dash, shield)",
+      "Ability mechanics (brake cooldown, dash charges, shield charges)",
+      "Role-aware phone UI (dynamic controls per role)",
+      "Integration tests (35 tests, level loader + game logic + roles + session)"
+    ],
+    "todo": [
+      "TV display (course rendering, ghost animation, viewport scrolling)",
+      "Sound effects",
+      "Ghost wobble animation on TV",
+      "Level selection UI (TV/phone)"
+    ]
+  }
+}

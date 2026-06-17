@@ -1,0 +1,67 @@
+<style>
+    .neighbors-grid {
+        display: flex; flex-wrap: wrap; gap: 10px;
+        justify-content: center; max-width: 340px;
+        margin: 0.75rem auto;
+    }
+    .neighbors-grid.grid-4 {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .neighbor {
+        background: rgba(255,255,255,0.05); border-radius: 12px; padding: 0.6rem 1rem;
+        text-align: center; min-width: 100px; flex: 1;
+    }
+    .neighbor .dir { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.5; }
+    .neighbor .name { font-size: 1rem; font-weight: bold; color: #ffcc00; margin-top: 0.2rem; }
+    .bomb-alert {
+        background: rgba(231,76,60,0.15); border: 2px solid #e74c3c; border-radius: 16px;
+        padding: 1rem; margin: 1rem auto; max-width: 340px; text-align: center;
+        animation: pulse 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes pulse {
+        from { border-color: #e74c3c; box-shadow: 0 0 8px rgba(231,76,60,0.3); }
+        to { border-color: #ff6b6b; box-shadow: 0 0 20px rgba(231,76,60,0.6); }
+    }
+</style>
+
+<div class="card" style="padding: 1.5rem; text-align: center;">
+    <h2 style="margin-bottom: 0.25rem;">Round {{round}}</h2>
+    <p style="opacity: 0.6; margin-bottom: 1rem;">Shake to pass the bomb!</p>
+
+    <div id="neighborsGrid" class="neighbors-grid"></div>
+    <div id="bombStatus"></div>
+</div>
+
+<script>
+    const neighbors = JSON.parse('{{neighbors_json}}');
+    const directions = JSON.parse('{{directions_json}}');
+    const hasBomb = {{has_bomb}};
+
+    const DIRECTION_ICONS = {
+        left: '←', right: '→',
+        forward: '↑', back: '↓',
+        up: '↑', down: '↓',
+    };
+
+    // Build neighbor cards
+    const grid = document.getElementById('neighborsGrid');
+    if (directions.length >= 4) grid.classList.add('grid-4');
+
+    directions.forEach(function(dir) {
+        var name = neighbors[dir] || '?';
+        var icon = DIRECTION_ICONS[dir] || '';
+        var card = document.createElement('div');
+        card.className = 'neighbor';
+        card.innerHTML = '<div class="dir">' + icon + ' ' + dir + '</div>' +
+                         '<div class="name">' + name + '</div>';
+        grid.appendChild(card);
+    });
+
+    // Bomb status
+    var statusEl = document.getElementById('bombStatus');
+    if (hasBomb) {
+        statusEl.innerHTML = '<div class="bomb-alert"><p style="font-size:2rem;margin-bottom:0.25rem;">💣</p><p style="font-weight:bold;color:#e74c3c;">You have the bomb!</p></div>';
+    } else {
+        statusEl.innerHTML = '<p style="opacity:0.5;margin-top:1rem;">Waiting for the round to start...</p>';
+    }
+</script>

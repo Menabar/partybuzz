@@ -1,0 +1,21 @@
+{
+  "id": "hot_potato",
+  "title": "Hot Potato",
+  "description": "Shake to pass the bomb before it explodes — last one standing wins",
+  "version": "1.0.0",
+  "playable": true,
+  "dev": {
+    "status": "complete",
+    "done": [
+      "Game logic (circle arrangement, bomb passing, elimination, win conditions)",
+      "Session loop (ready, playing tick loop, round_end, end phases)",
+      "Phone screens (ready with neighbor info, playing with shake/buttons)",
+      "TV display (circle visualization with bomb indicator, timer, scoreboard)",
+      "Integration tests (Layer 1: game logic, Layer 2: session with mock)",
+      "Configurable round duration and pass cooldown"
+    ],
+    "todo": [
+      "Sound/haptic feedback on bomb pass and explosion"
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+<style>
+    .join-input {
+        padding: 0.75rem;
+        font-size: 2rem;
+        text-align: center;
+        width: 12rem;
+        border-radius: 12px;
+        border: 2px solid rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.1);
+        color: #fff;
+        letter-spacing: 0.5rem;
+        outline: none;
+        font-family: inherit;
+    }
+    .join-input::placeholder { color: rgba(255,255,255,0.3); }
+</style>
+
+<h1 style="font-size:2rem; margin-bottom:0.5rem;">Party Buzz</h1>
+<p class="muted" style="margin-bottom:1.5rem; font-size:1rem;">Enter your game code to join:</p>
+
+<input type="text" id="codeInput" class="join-input" maxlength="4" placeholder="AB3D" autocomplete="off" autofocus>
+<p id="errorMsg" class="error-text" style="min-height:1.5em;"></p>
+
+<button id="joinBtn" class="btn" style="max-width:240px; margin-top:0.5rem;">Join Game</button>
+
+<script>
+    const input = document.getElementById('codeInput');
+    const btn = document.getElementById('joinBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    input.addEventListener('input', () => {
+        input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+        errorMsg.textContent = '';
+    });
+
+    function doJoin() {
+        const code = input.value;
+        if (!/^[A-Z0-9]{4}$/.test(code)) {
+            errorMsg.textContent = 'Enter a 4-character code';
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Joining...';
+        window.send({ type: 'join', code: code });
+    }
+
+    btn.addEventListener('click', doJoin);
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') doJoin();
+    });
+
+    // Re-enable button if an error screen comes back and user navigates here again
+    window.onGameData = (msg) => {
+        if (msg.error) {
+            errorMsg.textContent = msg.error;
+            btn.disabled = false;
+            btn.textContent = 'Join Game';
+        }
+    };
+</script>

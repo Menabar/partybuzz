@@ -1,0 +1,185 @@
+<div id="drawing-ctrl" style="display:flex;flex-direction:column;align-items:center;height:100%;padding:0.5rem;gap:0.5rem;user-select:none;-webkit-user-select:none;">
+  <!-- Prompt / label -->
+  <div id="draw-prompt" style="font-size:1rem;color:#ffcc00;font-weight:bold;text-align:center;min-height:1.4em;">{{prompt}}</div>
+  <div id="draw-info" style="font-size:0.8rem;color:#aaa;text-align:center;min-height:1em;">{{info}}</div>
+
+  <!-- Tablet frame SVG -->
+  <svg viewBox="0 0 320 320" width="88vw" style="max-width:360px;flex:1;min-height:0;" id="tablet-frame">
+    <defs>
+      <linearGradient id="tab-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3a3a5c"/>
+        <stop offset="100%" stop-color="#1e1e36"/>
+      </linearGradient>
+      <clipPath id="canvas-clip"><rect x="16" y="16" width="288" height="288" rx="6"/></clipPath>
+    </defs>
+    <!-- Tablet body -->
+    <rect x="0" y="0" width="320" height="320" rx="18" fill="url(#tab-grad)" stroke="#555" stroke-width="2"/>
+    <!-- Canvas area -->
+    <rect x="16" y="16" width="288" height="288" rx="6" fill="{{canvas_bg}}"/>
+    <!-- Drawing surface (clipped) -->
+    <g clip-path="url(#canvas-clip)">
+      <g id="strokes-layer"></g>
+    </g>
+    <!-- Corner accents -->
+    <circle cx="8" cy="8" r="3" fill="#ffcc00" opacity="0.4"/>
+    <circle cx="312" cy="8" r="3" fill="#ffcc00" opacity="0.4"/>
+    <circle cx="8" cy="312" r="3" fill="#ffcc00" opacity="0.4"/>
+    <circle cx="312" cy="312" r="3" fill="#ffcc00" opacity="0.4"/>
+  </svg>
+
+  <!-- Color palette + tools -->
+  <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;justify-content:center;">
+    <div id="color-palette" style="display:flex;gap:0.3rem;"></div>
+    <div style="width:1px;height:24px;background:#555;margin:0 0.3rem;"></div>
+    <button id="btn-clear" class="tool-btn">Clear</button>
+    <button id="btn-submit" class="tool-btn tool-primary">Send</button>
+  </div>
+
+  <!-- Label input (shown when "label" is enabled) -->
+  <div id="label-row" style="display:none;width:100%;max-width:340px;gap:0.5rem;align-items:center;">
+    <input id="label-input" type="text" maxlength="40" placeholder="Add a label..." style="flex:1;background:#222238;border:2px solid #555;border-radius:8px;color:#eee;padding:0.5rem 0.8rem;font-size:1rem;outline:none;"/>
+    <button id="btn-label" class="tool-btn tool-primary" style="padding:0.5rem 1rem;">Label</button>
+  </div>
+</div>
+
+<style>
+  .tool-btn {
+    background: linear-gradient(135deg, #2e2e4a, #3a3a5c);
+    border: 2px solid #555;
+    border-radius: 8px;
+    color: #eee;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .tool-btn:active { background: #4a4a6a; }
+  .tool-primary {
+    background: linear-gradient(45deg, #ffcc00, #ff6600);
+    color: #1a1a2e;
+    border-color: #ffcc00;
+    font-weight: bold;
+  }
+  .tool-btn.disabled { opacity: 0.3; pointer-events: none; }
+  .color-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .color-dot.active { border-color: #fff; box-shadow: 0 0 6px rgba(255,255,255,0.5); }
+</style>
+
+<script>
+(function() {
+  var remoteId = '{{remote_id}}';
+  var colors = JSON.parse('{{colors_json}}');
+  var enabled = JSON.parse('{{enabled_json}}');
+  var strokeWidth = parseInt('{{stroke_width}}', 10) || 3;
+
+  var svg = document.getElementById('tablet-frame');
+  var strokesLayer = document.getElementById('strokes-layer');
+  var currentColor = colors[0] || '#ffcc00';
+  var drawing = false;
+  var points = [];
+  var currentPath = null;
+  var allStrokes = [];
+
+  // Color palette
+  var palette = document.getElementById('color-palette');
+  if (enabled.indexOf('color_picker') >= 0 || enabled.indexOf('draw') >= 0) {
+    colors.forEach(function(c, i) {
+      var dot = document.createElement('div');
+      dot.className = 'color-dot' + (i === 0 ? ' active' : '');
+      dot.style.background = c;
+      dot.addEventListener('click', function() {
+        document.querySelectorAll('.color-dot').forEach(function(d) { d.classList.remove('active'); });
+        dot.classList.add('active');
+        currentColor = c;
+      });
+      palette.appendChild(dot);
+    });
+  }
+
+  // Tool visibility
+  if (enabled.indexOf('clear') < 0) document.getElementById('btn-clear').classList.add('disabled');
+  if (enabled.indexOf('submit') < 0) document.getElementById('btn-submit').classList.add('disabled');
+  if (enabled.indexOf('label') >= 0) {
+    document.getElementById('label-row').style.display = 'flex';
+  }
+
+  // Drawing
+  function svgPt(touch) {
+    var pt = svg.createSVGPoint();
+    pt.x = touch.clientX; pt.y = touch.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function startDraw(e) {
+    if (enabled.indexOf('draw') < 0) return;
+    e.preventDefault();
+    drawing = true;
+    points = [];
+    currentPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    currentPath.setAttribute('fill', 'none');
+    currentPath.setAttribute('stroke', currentColor);
+    currentPath.setAttribute('stroke-width', strokeWidth);
+    currentPath.setAttribute('stroke-linecap', 'round');
+    currentPath.setAttribute('stroke-linejoin', 'round');
+    strokesLayer.appendChild(currentPath);
+    var p = svgPt(e.touches ? e.touches[0] : e);
+    points.push({ x: +p.x.toFixed(1), y: +p.y.toFixed(1) });
+    currentPath.setAttribute('d', 'M' + p.x.toFixed(1) + ',' + p.y.toFixed(1));
+  }
+
+  function moveDraw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    var p = svgPt(e.touches ? e.touches[0] : e);
+    points.push({ x: +p.x.toFixed(1), y: +p.y.toFixed(1) });
+    var d = 'M' + points[0].x + ',' + points[0].y;
+    for (var i = 1; i < points.length; i++) d += ' L' + points[i].x + ',' + points[i].y;
+    currentPath.setAttribute('d', d);
+  }
+
+  function endDraw() {
+    if (!drawing) return;
+    drawing = false;
+    if (points.length > 0) {
+      allStrokes.push({ points: points.slice(), color: currentColor, width: strokeWidth });
+      window.send({ type: 'stroke', remote_id: remoteId, points: points, color: currentColor, width: strokeWidth });
+    }
+    currentPath = null;
+    points = [];
+  }
+
+  svg.addEventListener('touchstart', startDraw);
+  svg.addEventListener('touchmove', moveDraw);
+  svg.addEventListener('touchend', endDraw);
+  svg.addEventListener('mousedown', startDraw);
+  svg.addEventListener('mousemove', moveDraw);
+  svg.addEventListener('mouseup', endDraw);
+  svg.addEventListener('mouseleave', endDraw);
+
+  // Clear
+  document.getElementById('btn-clear').addEventListener('click', function() {
+    strokesLayer.innerHTML = '';
+    allStrokes = [];
+    window.send({ type: 'clear', remote_id: remoteId });
+  });
+
+  // Submit
+  document.getElementById('btn-submit').addEventListener('click', function() {
+    window.send({ type: 'submit', remote_id: remoteId });
+  });
+
+  // Label
+  var labelBtn = document.getElementById('btn-label');
+  if (labelBtn) {
+    labelBtn.addEventListener('click', function() {
+      var text = document.getElementById('label-input').value.trim();
+      if (text) window.send({ type: 'label', remote_id: remoteId, text: text });
+    });
+  }
+
+  // State updates
+  window.onGameData = function(data) {
+    if (data.prompt) document.getElementById('draw-prompt').textContent = data.prompt;
+    if (data.info !== undefined) document.getElementById('draw-info').textContent = data.info;
+  };
+})();
+</script>

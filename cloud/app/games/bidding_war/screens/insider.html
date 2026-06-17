@@ -1,0 +1,92 @@
+<style>
+    .insider-badge {
+        background: linear-gradient(135deg, #e6a817 0%, #ff6b35 100%);
+        color: #000;
+        font-weight: bold;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        padding: 0.4rem 1.2rem;
+        border-radius: 20px;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    .card-truth {
+        border-radius: 16px;
+        padding: 1.25rem;
+        margin: 1rem 0;
+        text-align: center;
+    }
+    .card-truth.real {
+        background: rgba(76, 255, 76, 0.1);
+        border: 2px solid rgba(76, 255, 76, 0.4);
+    }
+    .card-truth.bomb {
+        background: rgba(255, 76, 76, 0.1);
+        border: 2px solid rgba(255, 76, 76, 0.4);
+    }
+    .claim-btn {
+        width: 100%;
+        padding: 1rem;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 0.5rem;
+        transition: opacity 0.2s;
+    }
+    .claim-btn:active { opacity: 0.7; }
+    .claim-btn.real-btn {
+        background: linear-gradient(135deg, #4cff4c, #2ecc71);
+        color: #000;
+    }
+    .claim-btn.bomb-btn {
+        background: linear-gradient(135deg, #ff4c4c, #e74c3c);
+        color: #fff;
+    }
+    .claim-btn:disabled { opacity: 0.4; cursor: default; }
+</style>
+
+<div class="card" style="text-align:center; padding:1.5rem;">
+    <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; opacity:0.5;">Round {{round}}</p>
+    <div class="insider-badge">You Are The Insider</div>
+
+    <div class="card-truth {{truth_class}}">
+        <p style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; opacity:0.6; margin-bottom:0.5rem;">The Truth</p>
+        <p style="font-size:1.3rem; font-weight:bold;">{{truth_text}}</p>
+    </div>
+
+    <p style="opacity:0.6; font-size:0.9rem; margin-bottom:0.75rem;">What will you tell the group?</p>
+
+    <button class="claim-btn real-btn" id="claimReal">Claim REAL</button>
+    <button class="claim-btn bomb-btn" id="claimBomb">Claim BOMB</button>
+
+    <p id="claimStatus" style="margin-top:1rem; opacity:0.6; display:none;"></p>
+</div>
+
+<script>
+    let claimed = false;
+
+    document.getElementById('claimReal').addEventListener('click', function() {
+        if (claimed) return;
+        claimed = true;
+        window.send({ type: 'claim', claim: 'REAL' });
+        document.getElementById('claimReal').disabled = true;
+        document.getElementById('claimBomb').disabled = true;
+        const status = document.getElementById('claimStatus');
+        status.textContent = 'You claimed REAL!';
+        status.style.display = 'block';
+    });
+
+    document.getElementById('claimBomb').addEventListener('click', function() {
+        if (claimed) return;
+        claimed = true;
+        window.send({ type: 'claim', claim: 'BOMB' });
+        document.getElementById('claimReal').disabled = true;
+        document.getElementById('claimBomb').disabled = true;
+        const status = document.getElementById('claimStatus');
+        status.textContent = 'You claimed BOMB!';
+        status.style.display = 'block';
+    });
+</script>

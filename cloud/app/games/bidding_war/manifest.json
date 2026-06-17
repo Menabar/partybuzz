@@ -1,0 +1,12 @@
+{
+  "id": "bidding_war",
+  "title": "Bidding War",
+  "description": "Auction bluffing + battle arena — bid on weapons, pick a vehicle, fight it out!",
+  "version": "1.0.0",
+  "playable": true,
+  "dev": {
+    "status": "complete",
+    "done": ["Game logic", "Session loop", "Phone screens", "TV display", "Tests"],
+    "todo": []
+  }
+}

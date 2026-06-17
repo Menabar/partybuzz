@@ -1,0 +1,164 @@
+<style>
+    .claim-display {
+        background: rgba(255,204,0,0.08);
+        border: 1px solid rgba(255,204,0,0.25);
+        border-radius: 12px;
+        padding: 0.6rem 1rem;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+    .bid-amount {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #e6a817;
+        margin: 0.5rem 0;
+    }
+    .bid-slider {
+        width: 100%;
+        height: 40px;
+        -webkit-appearance: none;
+        appearance: none;
+        background: rgba(255,255,255,0.1);
+        border-radius: 20px;
+        outline: none;
+    }
+    .bid-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #e6a817;
+        cursor: pointer;
+    }
+    .bid-btn {
+        width: 100%;
+        padding: 1rem;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        background: linear-gradient(135deg, #e6a817, #ff9f43);
+        color: #000;
+        margin-top: 1rem;
+        transition: opacity 0.2s;
+    }
+    .bid-btn:active { opacity: 0.7; }
+    .bid-btn:disabled { opacity: 0.4; cursor: default; }
+    .timer-bar {
+        width: 100%;
+        height: 4px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 2px;
+        margin-bottom: 1rem;
+        overflow: hidden;
+    }
+    .timer-fill {
+        height: 100%;
+        background: #e6a817;
+        transition: width 1s linear;
+    }
+    .quick-bids {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    .quick-bid {
+        flex: 1;
+        padding: 0.5rem;
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 8px;
+        background: rgba(255,255,255,0.05);
+        color: #fff;
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+    .quick-bid:active { background: rgba(255,255,255,0.15); }
+</style>
+
+<div class="card" style="padding:1.5rem;">
+    <div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+
+    <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; opacity:0.5; text-align:center;">Round {{round}} — Place Your Bid</p>
+
+    <h2 style="text-align:center; color:#e6a817; margin:0.5rem 0;">{{card_value}} Points</h2>
+
+    <div class="claim-display">
+        <span style="opacity:0.6;">{{insider_name}} claims: </span>
+        <span style="font-weight:bold; color:{{claim_color}};">{{insider_claim}}</span>
+    </div>
+
+    <div style="text-align:center;">
+        <p style="font-size:0.75rem; opacity:0.5;">YOUR BID</p>
+        <div class="bid-amount" id="bidDisplay">0</div>
+        <input type="range" class="bid-slider" id="bidSlider" min="0" max="{{max_bid}}" value="0" step="1">
+        <div class="quick-bids">
+            <button class="quick-bid" data-pct="0">0</button>
+            <button class="quick-bid" data-pct="25">25%</button>
+            <button class="quick-bid" data-pct="50">50%</button>
+            <button class="quick-bid" data-pct="100">All In</button>
+        </div>
+        <p style="font-size:0.8rem; opacity:0.5; margin-top:0.5rem;">Balance: {{coins}} coins | {{points}} pts</p>
+    </div>
+
+    <button class="bid-btn" id="bidBtn">Place Bid</button>
+    <p id="bidStatus" style="text-align:center; margin-top:0.5rem; opacity:0.6; display:none;"></p>
+</div>
+
+<script>
+    const maxBid = parseInt('{{max_bid}}');
+    const slider = document.getElementById('bidSlider');
+    const display = document.getElementById('bidDisplay');
+    const bidBtn = document.getElementById('bidBtn');
+    let submitted = false;
+
+    slider.addEventListener('input', function() {
+        display.textContent = this.value;
+    });
+
+    document.querySelectorAll('.quick-bid').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const pct = parseInt(this.getAttribute('data-pct'));
+            const val = Math.round(maxBid * pct / 100);
+            slider.value = val;
+            display.textContent = val;
+        });
+    });
+
+    bidBtn.addEventListener('click', function() {
+        if (submitted) return;
+        submitted = true;
+        const amount = parseInt(slider.value);
+        window.send({ type: 'bid', amount: amount });
+        bidBtn.disabled = true;
+        slider.disabled = true;
+        document.querySelectorAll('.quick-bid').forEach(function(b) { b.disabled = true; });
+        const status = document.getElementById('bidStatus');
+        status.textContent = 'Bid placed: ' + amount + ' coins';
+        status.style.display = 'block';
+    });
+
+    // Countdown timer (15 seconds)
+    let timeLeft = 15;
+    const timerFill = document.getElementById('timerFill');
+    const timerInterval = setInterval(function() {
+        timeLeft--;
+        timerFill.style.width = (timeLeft / 15 * 100) + '%';
+        if (timeLeft <= 3) {
+            timerFill.style.background = '#ff4c4c';
+        }
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            if (!submitted) {
+                submitted = true;
+                window.send({ type: 'bid', amount: 0 });
+                bidBtn.disabled = true;
+                slider.disabled = true;
+                const status = document.getElementById('bidStatus');
+                status.textContent = 'Time up! Bid: 0 coins';
+                status.style.display = 'block';
+            }
+        }
+    }, 1000);
+</script>

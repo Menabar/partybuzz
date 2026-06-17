@@ -1,0 +1,84 @@
+<style>
+    .vs-title { font-size:1.3rem; font-weight:bold; margin-bottom:0.5rem; text-align:center; }
+    .vs-subtitle { font-size:0.85rem; opacity:0.7; margin-bottom:1rem; text-align:center; }
+    .vs-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:1rem; }
+    .vs-card {
+        padding:12px 8px; border-radius:12px; text-align:center; cursor:pointer;
+        background:rgba(255,255,255,0.08); border:2px solid transparent;
+        transition: border-color 0.2s, transform 0.15s;
+    }
+    .vs-card.selected { border-color:#e6a817; transform:scale(1.03); background:rgba(230,168,23,0.15); }
+    .vs-card:active { transform:scale(0.97); }
+    .vs-emoji { font-size:2rem; }
+    .vs-name { font-size:1rem; font-weight:bold; margin:4px 0; }
+    .vs-hp { font-size:0.85rem; color:#4cff4c; }
+    .vs-speed { font-size:0.8rem; opacity:0.8; }
+    .vs-passive { font-size:0.75rem; color:#ffcc00; margin-top:2px; }
+    .vs-inv { font-size:0.8rem; opacity:0.6; margin-top:0.75rem; text-align:center; }
+    .vs-inv-list { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-top:4px; }
+    .vs-inv-item { font-size:1.2rem; }
+    .vs-confirm {
+        display:block; width:100%; padding:14px; font-size:1.1rem; font-weight:bold;
+        border:none; border-radius:12px; cursor:pointer; margin-top:0.75rem;
+        background:linear-gradient(45deg,#e6a817,#ff6600); color:#000; font-family:inherit;
+    }
+    .vs-confirm:disabled { opacity:0.4; cursor:default; }
+    .vs-confirm:active:not(:disabled) { transform:scale(0.97); }
+</style>
+
+<div class="card">
+    <div class="vs-title">Choose Your Vehicle</div>
+    <div class="vs-subtitle">Your ride into battle</div>
+
+    <div class="vs-grid" id="vehicleGrid"></div>
+
+    <button class="vs-confirm" id="confirmBtn" disabled>Select Vehicle</button>
+
+    <div class="vs-inv">
+        Your Arsenal:
+        <div class="vs-inv-list" id="invList"></div>
+    </div>
+</div>
+
+<script>
+    const vehicles = JSON.parse('{{vehicles_json}}');
+    const inventory = JSON.parse('{{inventory_json}}');
+    const grid = document.getElementById('vehicleGrid');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const invList = document.getElementById('invList');
+    let selected = null;
+
+    vehicles.forEach(v => {
+        const card = document.createElement('div');
+        card.className = 'vs-card';
+        card.dataset.key = v.key;
+        card.innerHTML =
+            '<div class="vs-emoji">' + v.emoji + '</div>' +
+            '<div class="vs-name">' + v.key.charAt(0).toUpperCase() + v.key.slice(1) + '</div>' +
+            '<div class="vs-hp">' + v.hp + ' HP</div>' +
+            '<div class="vs-speed">Speed: ' + v.speed + '</div>' +
+            '<div class="vs-passive">' + v.desc + '</div>';
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.vs-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selected = v.key;
+            confirmBtn.disabled = false;
+        });
+        grid.appendChild(card);
+    });
+
+    inventory.forEach(w => {
+        const span = document.createElement('span');
+        span.className = 'vs-inv-item';
+        span.textContent = w.emoji;
+        span.title = w.name;
+        invList.appendChild(span);
+    });
+
+    confirmBtn.addEventListener('click', () => {
+        if (!selected) return;
+        window.send({ type: 'select_vehicle', vehicle: selected });
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Locked In!';
+    });
+</script>

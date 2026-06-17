@@ -1,0 +1,149 @@
+{
+    "OMNIVORE": {
+        "name": "Omnivore",
+        "title": "The Omnivore",
+        "description": "Eat. Adapt. Survive",
+        "public_action": "",
+        "private_action": "Eat another player at dinner. Bonus points if a Vegan makes it to the end of the game."
+    },
+    "VEGAN": {
+        "name": "Vegan",
+        "title": "Moral High Ground",
+        "description": "You think you're so much better than everyone else because you are.",
+        "public_action": "Save one player who has been eliminated once per game.",
+        "private_action": "You win bonus points if the Vegetarian is eliminated."
+    },
+    "VEGETARIAN": {
+        "name": "Vegetarian",
+        "title": "Captain Compromise",
+        "description": "You just want everyone to get along.",
+        "public_action": "",
+        "private_action": "Force an extra vote once per game."
+    },
+    "KETO": {
+        "name": "Keto",
+        "title": "Carb Sense",
+        "description": "From weakness comes strength.",
+        "public_action": "",
+        "private_action": "After round five, look at another player's role once per round."
+    },
+    "GLUTEN_FREE": {
+        "name": "Gluten Free",
+        "title": "Inflammation Vision",
+        "description": "It's a choice.",
+        "public_action": "",
+        "private_action": "At the start of the game, look at one diet not in play."
+    },
+    "CELIAC": {
+        "name": "Celiac",
+        "title": "Villi Seer",
+        "description": "It is most certainly not a choice.",
+        "public_action": "",
+        "private_action": "You win bonus points if you successfully vote for and eliminate the Gluten Free player."
+    },
+    "CARNIVORE": {
+        "name": "Carnivore",
+        "title": "Protein Intimidation",
+        "description": "You know who the Raw Vegan is.",
+        "public_action": "",
+        "private_action": ""
+    },
+    "RAW_VEGAN": {
+        "name": "Raw Vegan",
+        "title": "Purity Check",
+        "description": "You know who the Carnivore is.",
+        "public_action": "",
+        "private_action": ""
+    },
+    "INTERMITTENT_FASTER": {
+        "name": "Intermittent Faster",
+        "title": "Faster",
+        "description": "What day is it today?",
+        "public_action": "",
+        "private_action": "You can only vote every other round. On rounds where you cannot vote, you can reduce the vote count for another player by one."
+    },
+    "PESCATARIAN": {
+        "name": "Pescatarian",
+        "title": "Something's Fishy",
+        "description": "You smell bad.",
+        "public_action": "Everyone knows if there is a Pescatarian.",
+        "private_action": "You can choose your win condition."
+    },
+    "FAT_FREE": {
+        "name": "Fat Free",
+        "title": "Lean Machine",
+        "description": "Gym Bros lift each other up.",
+        "public_action": "",
+        "private_action": "Pick two players and learn if they are on the same team."
+    },
+    "NUT_FREE": {
+        "name": "Nut Free",
+        "title": "The Weak Link at School Lunch",
+        "description": "Weak... Pathetic... Weak...",
+        "public_action": "You are eliminated if you receive more than one vote.",
+        "private_action": "You can choose to protect another player, but you are elimianted if they receive more than one vote."
+    },
+    "LACTOSE_INTOLERANT": {
+        "name": "Lactose Intolerant",
+        "title": "Embarrassing Incidents",
+        "description": "Responsible for the \"Ice Cream Disaster of '97\".",
+        "public_action": "You may choose to protect another player. You are eliminated instead.",
+        "private_action": "If you are eliminated, pick another player to eliminate with you."
+    },
+    "CLEAN_EATER": {
+        "name": "Clean Eater",
+        "title": "Balance Boss",
+        "description": "All clean, all natural, all boring.",
+        "public_action": "",
+        "private_action": "We have <blank> at home. Use one of a few shitty powers."
+    },
+    "PALEO": {
+        "name": "Paleo",
+        "title": "Caveman Logic",
+        "description": "You've regressed, you've gone paleo.",
+        "public_action": "You survive your first elimination, unless you are also the omnivore.",
+        "private_action": "You become The Survivor. However, if all remaining omnivores vote for you, you become The Cannibal."
+    },
+    "SURVIVOR": {
+        "name": "The Survivor",
+        "title": "Built Different",
+        "description": "You are the survivor.",
+        "public_action": "",
+        "private_action": "The Omnivores win if you are eliminated. You cannot be eaten at dinner."
+    },
+    "CANNIBAL": {
+        "name": "The Cannibal",
+        "title": "Built Scary",
+        "description": "Oh no.",
+        "public_action": "",
+        "private_action": "You are now on the Omnivores team. You participate at dinner."
+    },
+    "LOCAVORE": {
+        "name": "Locavore",
+        "title": "Locationally Challenged",
+        "description": "Your options are... limited.",
+        "public_action": "",
+        "private_action": "You can only vote for one of four players each round."
+    },
+    "DETOX": {
+        "name": "Detox",
+        "title": "Juice Cleanse",
+        "description": "All science originated in myth.",
+        "public_action": "",
+        "private_action": "Once per round, can learn if another player is an Omnivore"
+    },
+    "ALCOHOLIC": {
+        "name": "Alcoholic",
+        "title": "Beer Googles",
+        "description": "Man I love being drunk.",
+        "public_action": "Once per game, reveal your role. No one can be eaten at dinner this round.",
+        "private_action": "50% chance your vote gets shuffled. After revealing your role, this increased to 100%."
+    },
+    "NEW_YEARS_RESOLUTIONIST": {
+        "name": "New Years Resolutionist",
+        "title": "Inconsistent Idiot",
+        "description": "You fuck things up.",
+        "public_action": "",
+        "private_action": "At the start of the game, swap two players' roles without them knowing."
+    }
+}

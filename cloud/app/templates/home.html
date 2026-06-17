@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}PartyBuzz — Party Games for Your TV{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>PartyBuzz</h1>
+    <p class="hero-tagline">Your TV. Everyone's phones. Things get weird.</p>
+    <p class="hero-sub">4+ players, zero app downloads</p>
+    <div class="hero-buttons">
+        <a href="/catalog" class="btn btn-primary">See the Games</a>
+        {% if not user %}
+        <a href="/register" class="btn btn-secondary">Create Account</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <div class="how-it-works">
+        <div class="steps-grid">
+            <div class="step-card">
+                <span class="step-icon">&#x1F4FA;</span>
+                <h3>Fire Up the TV</h3>
+                <p>Launch PartyBuzz. A room code appears on screen.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-icon">&#x1F4F1;</span>
+                <h3>Point and Join</h3>
+                <p>Everyone opens the link on their phone. That's your controller.</p>
+            </div>
+            <div class="step-card">
+                <span class="step-icon">&#x1F389;</span>
+                <h3>Play</h3>
+                <p>Vote, bluff, race, sabotage. Depends on the game.</p>
+            </div>
+        </div>
+    </div>
+
+    {% if featured %}
+    <div class="featured-section">
+        <h2>Games</h2>
+        <div class="featured-grid">
+            {% for game in featured %}
+            <a href="/catalog/{{ game.id }}" class="featured-card">
+                <h3>{{ game.title }}</h3>
+                <p class="game-desc">{{ game.description }}</p>
+                <div class="game-meta">
+                    {% if game.playable %}
+                        <span class="badge badge-playable">Playable</span>
+                    {% else %}
+                        <span class="badge badge-wip">Coming Soon</span>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if scenes %}
+    <div class="featured-section">
+        <h2>Scenes</h2>
+        <div class="featured-grid">
+            {% for scene in scenes %}
+            <a href="/catalog/{{ scene.id }}" class="featured-card scene-card">
+                <h3>{{ scene.title }}</h3>
+                <p class="game-desc">{{ scene.description }}</p>
+                <div class="game-meta">
+                    <span class="badge badge-free">Free</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not user %}
+    <div class="card center mt-3">
+        <h2 style="margin-bottom: 0.5rem;">Get in</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Free account. Grab games. Play tonight.</p>
+        <a href="/register" class="btn btn-primary">Create Account</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

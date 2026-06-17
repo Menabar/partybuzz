@@ -1,0 +1,55 @@
+<style>
+    .winner-title {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+    }
+    .player-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .player-row.dead { opacity: 0.5; }
+    .role-text { font-weight: bold; }
+</style>
+
+<div class="card" style="max-width:380px;">
+    <h1 class="winner-title" id="winnerTitle"></h1>
+    <div id="playerList"></div>
+</div>
+
+<script>
+    const winner = '{{winner}}';
+    const players = JSON.parse('{{players_json}}');
+
+    const WINNER_LABELS = {
+        omnivores: 'Omnivores Win!',
+        townspeople: 'Townspeople Win!',
+        pacmen: 'Pacmen Win!',
+        ghosts: 'Ghosts Win!',
+    };
+
+    const titleEl = document.getElementById('winnerTitle');
+    titleEl.textContent = WINNER_LABELS[winner] || (winner + ' Win!');
+    titleEl.style.color = (winner === 'omnivores' || winner === 'ghosts') ? '#ff6b6b' : '#4cff4c';
+
+    const list = document.getElementById('playerList');
+    players.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'player-row' + (p.alive ? '' : ' dead');
+
+        const name = document.createElement('span');
+        name.textContent = p.name + (p.alive ? '' : ' (dead)');
+
+        const role = document.createElement('span');
+        role.className = 'role-text';
+        role.textContent = (p.role_name || p.role || '');
+        if (p.score !== undefined) role.textContent += ' (' + p.score + ')';
+        const isAntag = (p.role_key === 'OMNIVORE' || p.role === 'ghost');
+        role.style.color = isAntag ? '#ff6b6b' : '#4cff4c';
+
+        row.appendChild(name);
+        row.appendChild(role);
+        list.appendChild(row);
+    });
+</script>

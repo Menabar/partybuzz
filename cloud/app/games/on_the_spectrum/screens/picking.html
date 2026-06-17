@@ -1,0 +1,49 @@
+<style>
+    .spectrum-bar {
+        position: relative; height: 30px; border-radius: 15px; margin: 1rem 0 0.5rem;
+        background: linear-gradient(to right, #e74c3c, #f39c12, #2ecc71, #3498db, #9b59b6);
+    }
+    .spectrum-labels { display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.6; }
+    .slider-container { margin: 1.5rem 0; }
+    .slider-container input[type="range"] {
+        width: 100%; accent-color: #fca311; height: 8px;
+        -webkit-appearance: none; background: rgba(255,255,255,0.1); border-radius: 4px;
+    }
+    .slider-container input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%;
+        background: #fca311; cursor: pointer;
+    }
+    .value-display { text-align: center; font-size: 3rem; font-weight: 700; color: #fca311; margin: 0.5rem 0; }
+    .round-info { opacity: 0.5; font-size: 0.8rem; text-align: center; margin-bottom: 0.5rem; }
+</style>
+
+<div class="card" style="padding: 1.5rem; text-align: center;">
+    <div class="round-info">Round {{round_num}} of {{total_rounds}}</div>
+    <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.5; margin-bottom: 0.25rem;">You are the Picker</p>
+    <h2 style="margin-bottom: 0.5rem;">{{question_text}}</h2>
+
+    <div class="spectrum-bar"></div>
+    <div class="spectrum-labels">
+        <span>{{low_label}}</span>
+        <span>{{high_label}}</span>
+    </div>
+
+    <div class="value-display" id="valueDisplay">50</div>
+
+    <div class="slider-container">
+        <input type="range" id="targetSlider" min="1" max="100" value="50"
+               oninput="document.getElementById('valueDisplay').textContent = this.value">
+    </div>
+
+    <button class="btn" onclick="submitTarget()">Lock In</button>
+</div>
+
+<script>
+    function submitTarget() {
+        const val = parseInt(document.getElementById('targetSlider').value);
+        window.send({ type: 'set_target', target: val });
+        document.querySelector('.btn').disabled = true;
+        document.querySelector('.btn').textContent = 'Locked!';
+        document.querySelector('.btn').style.opacity = '0.5';
+    }
+</script>

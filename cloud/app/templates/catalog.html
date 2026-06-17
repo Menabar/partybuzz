@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Games — PartyBuzz{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 style="margin-bottom: 1.5rem;">Games</h2>
+
+    <div class="game-grid">
+        {% for game in games %}
+        <a href="/catalog/{{ game.id }}" style="text-decoration: none; color: inherit;">
+            <div class="game-card">
+                <h3>{{ game.title }}</h3>
+                <p>{{ game.description }}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    {% if game.playable %}
+                        <span class="badge badge-playable">Playable</span>
+                    {% else %}
+                        <span class="badge badge-wip">Coming Soon</span>
+                    {% endif %}
+                    {% if game.id in owned_ids %}
+                        <span class="badge badge-owned">Owned</span>
+                    {% endif %}
+                    <span class="version">v{{ game.version }}</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if scenes %}
+    <h2 style="margin-bottom: 1.5rem; margin-top: 3rem;">Scenes</h2>
+
+    <div class="game-grid">
+        {% for scene in scenes %}
+        <a href="/catalog/{{ scene.id }}" style="text-decoration: none; color: inherit;">
+            <div class="game-card scene-card">
+                <h3>{{ scene.title }}</h3>
+                <p>{{ scene.description }}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="badge badge-free">Free</span>
+                    <span class="version">v{{ scene.version }}</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

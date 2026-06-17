@@ -1,0 +1,287 @@
+<style>
+    .ghost-status {
+        text-align: center; margin-bottom: 1rem;
+    }
+    .ghost-emoji { font-size: 3rem; transition: all 0.2s; }
+    .ghost-label { font-size: 0.85rem; opacity: 0.6; margin-top: 0.25rem; }
+    .role-badge {
+        display: inline-block; padding: 0.2rem 0.6rem; border-radius: 8px;
+        font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 1px; margin-top: 0.3rem;
+        background: rgba(255,204,0,0.15); color: #ffcc00; border: 1px solid rgba(255,204,0,0.3);
+    }
+
+    .hp-bar-container {
+        max-width: 280px; margin: 0 auto 0.5rem; height: 20px;
+        background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .hp-bar {
+        height: 100%; background: linear-gradient(90deg, #e74c3c, #2ecc71);
+        border-radius: 10px; transition: width 0.2s ease;
+    }
+    .hp-text { text-align: center; font-size: 0.8rem; opacity: 0.5; margin-bottom: 0.75rem; }
+
+    .progress-bar-container {
+        max-width: 280px; margin: 0 auto 0.25rem; height: 10px;
+        background: rgba(255,255,255,0.05); border-radius: 5px; overflow: hidden;
+    }
+    .progress-bar {
+        height: 100%; background: #fca311; border-radius: 5px; transition: width 0.3s ease;
+    }
+    .progress-text { text-align: center; font-size: 0.75rem; opacity: 0.4; margin-bottom: 1rem; }
+
+    .controls-area {
+        display: flex; gap: 16px; justify-content: center; max-width: 320px; margin: 0 auto;
+    }
+    .nudge-btn, .ability-btn {
+        flex: 1; padding: 2rem 0; border-radius: 16px; border: none;
+        font-size: 2rem; font-weight: 700; cursor: pointer;
+        color: #000; font-family: inherit; user-select: none;
+        -webkit-user-select: none; touch-action: manipulation;
+        transition: transform 0.1s;
+    }
+    .nudge-btn { background: linear-gradient(45deg, #ffcc00, #ff6600); }
+    .nudge-btn:active, .ability-btn:active { transform: scale(0.93); }
+    .nudge-btn .label, .ability-btn .label {
+        display: block; font-size: 0.7rem; font-weight: 400;
+        margin-top: 0.25rem; opacity: 0.7;
+    }
+    .ability-btn .charges {
+        display: block; font-size: 0.65rem; margin-top: 0.15rem; opacity: 0.5;
+    }
+
+    .ability-btn.brake { background: linear-gradient(45deg, #3498db, #2980b9); color: #fff; }
+    .ability-btn.dash { background: linear-gradient(45deg, #9b59b6, #8e44ad); color: #fff; }
+    .ability-btn.shield { background: linear-gradient(45deg, #2ecc71, #27ae60); color: #fff; }
+    .ability-btn.on-cooldown { opacity: 0.4; }
+    .ability-btn.active-ability { box-shadow: 0 0 20px rgba(255,255,255,0.4); }
+
+    .event-flash {
+        position: fixed; top: 0; left: 0; right: 0;
+        padding: 8px; text-align: center; font-weight: bold;
+        font-size: 0.9rem; z-index: 50; transition: opacity 0.3s;
+        pointer-events: none;
+    }
+
+    .dead-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+        display: flex; align-items: center; justify-content: center;
+        flex-direction: column; z-index: 100;
+    }
+</style>
+
+<div class="card" style="padding: 1.25rem;">
+    <div class="ghost-status">
+        <div class="ghost-emoji" id="ghostEmoji">👻</div>
+        <div class="ghost-label">Sensitive Soul</div>
+        <div class="role-badge" id="roleBadge" style="display: none;"></div>
+    </div>
+
+    <div class="hp-bar-container">
+        <div class="hp-bar" id="hpBar" style="width: 100%;"></div>
+    </div>
+    <div class="hp-text" id="hpText">10 / 10 HP</div>
+
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+    </div>
+    <div class="progress-text" id="progressText">0% complete</div>
+
+    <div class="controls-area" id="controlsArea"></div>
+</div>
+
+<div class="event-flash" id="eventFlash" style="opacity: 0;"></div>
+<div class="dead-overlay" id="deadOverlay" style="display: none;">
+    <div style="font-size: 3rem;">💀</div>
+    <div style="font-size: 1.5rem; font-weight: bold; color: #e74c3c; margin-top: 0.5rem;">Ghost Down!</div>
+    <div style="opacity: 0.5; margin-top: 0.5rem;" id="deadProgress"></div>
+</div>
+
+<script>
+    var mode = '{{mode}}' || 'classic';
+    var role = '{{role}}' || '';
+    var roleLabel = '{{role_label}}' || '';
+    var canLeft = '{{can_left}}' === 'true';
+    var canRight = '{{can_right}}' === 'true';
+    var hasBrake = '{{has_brake}}' === 'true';
+    var hasDash = '{{has_dash}}' === 'true';
+    var hasShield = '{{has_shield}}' === 'true';
+
+    var ghostEmoji = document.getElementById('ghostEmoji');
+    var hpBar = document.getElementById('hpBar');
+    var hpText = document.getElementById('hpText');
+    var progressBar = document.getElementById('progressBar');
+    var progressText = document.getElementById('progressText');
+    var eventFlash = document.getElementById('eventFlash');
+    var deadOverlay = document.getElementById('deadOverlay');
+    var deadProgress = document.getElementById('deadProgress');
+    var controlsArea = document.getElementById('controlsArea');
+    var roleBadge = document.getElementById('roleBadge');
+
+    // Show role badge in roles mode
+    if (mode === 'roles' && roleLabel) {
+        roleBadge.textContent = roleLabel;
+        roleBadge.style.display = 'inline-block';
+    }
+
+    var holdInterval = null;
+    var HOLD_RATE = 80;
+
+    function startNudge(dir) {
+        window.send({ type: 'nudge', dir: dir });
+        holdInterval = setInterval(function() {
+            window.send({ type: 'nudge', dir: dir });
+        }, HOLD_RATE);
+    }
+
+    function stopNudge() {
+        if (holdInterval) {
+            clearInterval(holdInterval);
+            holdInterval = null;
+        }
+    }
+
+    function bindHold(btn, startFn, stopFn) {
+        btn.addEventListener('mousedown', function(e) { e.preventDefault(); startFn(); });
+        btn.addEventListener('mouseup', stopFn);
+        btn.addEventListener('mouseleave', stopFn);
+        btn.addEventListener('touchstart', function(e) { e.preventDefault(); startFn(); });
+        btn.addEventListener('touchend', stopFn);
+        btn.addEventListener('touchcancel', stopFn);
+    }
+
+    // ── Build controls based on role ──
+    if (canLeft) {
+        var btnL = document.createElement('button');
+        btnL.className = 'nudge-btn';
+        btnL.innerHTML = '&larr;<span class="label">Left</span>';
+        bindHold(btnL, function() { startNudge('left'); }, stopNudge);
+        controlsArea.appendChild(btnL);
+    }
+
+    if (canRight) {
+        var btnR = document.createElement('button');
+        btnR.className = 'nudge-btn';
+        btnR.innerHTML = '&rarr;<span class="label">Right</span>';
+        bindHold(btnR, function() { startNudge('right'); }, stopNudge);
+        controlsArea.appendChild(btnR);
+    }
+
+    var brakeBtn = null;
+    if (hasBrake) {
+        brakeBtn = document.createElement('button');
+        brakeBtn.className = 'ability-btn brake';
+        brakeBtn.id = 'brakeBtn';
+        brakeBtn.innerHTML = '&#x23F8;<span class="label">Brake</span>';
+        brakeBtn.addEventListener('click', function() {
+            window.send({ type: 'brake' });
+        });
+        controlsArea.appendChild(brakeBtn);
+    }
+
+    var dashBtn = null;
+    if (hasDash) {
+        dashBtn = document.createElement('button');
+        dashBtn.className = 'ability-btn dash';
+        dashBtn.id = 'dashBtn';
+        dashBtn.innerHTML = '&#x26A1;<span class="label">Dash</span><span class="charges" id="dashCharges"></span>';
+        dashBtn.addEventListener('click', function() {
+            window.send({ type: 'dash' });
+        });
+        controlsArea.appendChild(dashBtn);
+    }
+
+    var shieldBtn = null;
+    if (hasShield) {
+        shieldBtn = document.createElement('button');
+        shieldBtn.className = 'ability-btn shield';
+        shieldBtn.id = 'shieldBtn';
+        shieldBtn.innerHTML = '&#x1F6E1;<span class="label">Shield</span><span class="charges" id="shieldCharges"></span>';
+        shieldBtn.addEventListener('click', function() {
+            window.send({ type: 'shield' });
+        });
+        controlsArea.appendChild(shieldBtn);
+    }
+
+    // Flash event on screen
+    var flashTimeout = null;
+    function showFlash(text, color) {
+        eventFlash.textContent = text;
+        eventFlash.style.background = color;
+        eventFlash.style.color = '#fff';
+        eventFlash.style.opacity = '1';
+        if (flashTimeout) clearTimeout(flashTimeout);
+        flashTimeout = setTimeout(function() { eventFlash.style.opacity = '0'; }, 800);
+    }
+
+    window.onGameData = function(msg) {
+        if (msg.alive === false) {
+            deadOverlay.style.display = 'flex';
+            deadProgress.textContent = 'Made it ' + (msg.progress || 0) + '% through';
+            return;
+        }
+
+        // HP
+        if (msg.hp !== undefined && msg.max_hp !== undefined) {
+            var pct = Math.max(0, (msg.hp / msg.max_hp) * 100);
+            hpBar.style.width = pct + '%';
+            hpText.textContent = msg.hp + ' / ' + msg.max_hp + ' HP';
+
+            if (pct > 60) ghostEmoji.textContent = '👻';
+            else if (pct > 30) ghostEmoji.textContent = '😰';
+            else ghostEmoji.textContent = '😱';
+
+            if (pct > 50) hpBar.style.background = 'linear-gradient(90deg, #2ecc71, #27ae60)';
+            else if (pct > 25) hpBar.style.background = 'linear-gradient(90deg, #f39c12, #e67e22)';
+            else hpBar.style.background = 'linear-gradient(90deg, #e74c3c, #c0392b)';
+        }
+
+        // Progress
+        if (msg.progress !== undefined) {
+            progressBar.style.width = msg.progress + '%';
+            progressText.textContent = msg.progress + '% complete';
+        }
+
+        // Damage flash
+        if (msg.last_event === 'wall_hit') showFlash('WALL HIT!', 'rgba(231,76,60,0.9)');
+        else if (msg.last_event === 'hazard_hit') showFlash('HAZARD!', 'rgba(192,57,43,0.9)');
+        else if (msg.last_event === 'shield_absorbed') showFlash('SHIELD!', 'rgba(46,204,113,0.9)');
+
+        // Invulnerability indicator
+        if (msg.damage_cooldown) {
+            ghostEmoji.style.opacity = '0.5';
+        } else {
+            ghostEmoji.style.opacity = '1';
+        }
+
+        // Ability state updates (roles mode)
+        if (brakeBtn) {
+            if (msg.brake_active) {
+                brakeBtn.classList.add('active-ability');
+                brakeBtn.classList.remove('on-cooldown');
+            } else if (msg.brake_cooldown) {
+                brakeBtn.classList.remove('active-ability');
+                brakeBtn.classList.add('on-cooldown');
+            } else {
+                brakeBtn.classList.remove('active-ability', 'on-cooldown');
+            }
+        }
+
+        if (dashBtn && msg.dash_charges !== undefined) {
+            var dc = document.getElementById('dashCharges');
+            if (dc) dc.textContent = msg.dash_charges + ' left';
+            if (msg.dash_charges <= 0) dashBtn.classList.add('on-cooldown');
+            else dashBtn.classList.remove('on-cooldown');
+        }
+
+        if (shieldBtn && msg.shield_charges !== undefined) {
+            var sc = document.getElementById('shieldCharges');
+            if (sc) sc.textContent = msg.shield_charges + ' left';
+            if (msg.shield_charges <= 0 && !msg.shield_active) shieldBtn.classList.add('on-cooldown');
+            else shieldBtn.classList.remove('on-cooldown');
+            if (msg.shield_active) shieldBtn.classList.add('active-ability');
+            else shieldBtn.classList.remove('active-ability');
+        }
+    };
+</script>

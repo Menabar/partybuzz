@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Show Menu</title>
+    <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+    <div class="background">
+        <div class="logo">
+            <img src="../assets/logo.png" alt="Game Show Logo">
+        </div>
+        <div class="container">
+            <div class="menu-left">
+                <h1>Scan to Join</h1>
+                <div id="qrCodeWrapper">
+                    <p id="qrLoading">loading qr code because the developers didn't fix the bottle neck...</p>
+                    <img id="qrCode" src="../assets/game-qr.png" alt="Scan to join the game!" style="display:none" onload="this.style.display='block';document.getElementById('qrLoading').style.display='none'" />
+                </div>
+                <h1>Game Code: <span id="gameCodeDisplay"></span></h1>
+            </div>
+            <div>
+                <h2 class="menu-heading">Choose a Game</h2>
+                <ul class="menu-right">
+                    <li class="menu-item game-select" data-action="selectGame" data-game="bidding_war">Bidding War</li>
+                    <li class="menu-item game-select" data-action="selectGame" data-game="corrupt_a_vegan">Corrupt A Vegan</li>
+                    <li class="menu-item game-select" data-action="selectGame" data-game="close_enough">Close Enough</li>
+                    <li class="menu-item game-select" data-action="selectGame" data-game="hungry_mcgobbleface">Hungry McGobbleface</li>
+                    <li class="menu-item game-select" data-action="selectGame" data-game="penne_for_your_thoughts">Penne For Your Thoughts</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="menu.js"></script>
+</body>
+</html>

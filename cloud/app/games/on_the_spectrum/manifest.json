@@ -1,0 +1,21 @@
+{
+  "id": "on_the_spectrum",
+  "title": "On The Spectrum",
+  "description": "Write questions, pick a number, give a clue — guess where on the spectrum they mean",
+  "version": "0.1.0",
+  "playable": false,
+  "dev": {
+    "status": "skeleton",
+    "done": [
+      "Game logic (question collection, role rotation, scoring, round management)",
+      "Session loop (writing, picking, clue giving, guessing, results, presentation phases)",
+      "Phone screens (writing, picking slider, clue input, guessing slider, waiting, round results)"
+    ],
+    "todo": [
+      "TV display (spectrum visualization, presentation slideshow)",
+      "Integration tests",
+      "Timer pressure for writing/guessing phases",
+      "Pre-made question packs"
+    ]
+  }
+}

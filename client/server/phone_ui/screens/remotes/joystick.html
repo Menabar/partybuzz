@@ -1,0 +1,178 @@
+<div id="controller" style="display:flex;flex-direction:column;align-items:center;height:100%;padding:0.5rem;gap:0.5rem;user-select:none;-webkit-user-select:none;">
+  <!-- State info banner -->
+  <div id="info-banner" style="font-size:1rem;color:#ffcc00;font-weight:bold;text-transform:uppercase;letter-spacing:0.1em;min-height:1.4em;">{{label}}</div>
+
+  <!-- Controller body -->
+  <svg viewBox="0 0 400 220" width="95vw" style="max-width:420px;flex:1;filter:drop-shadow(0 4px 16px rgba(0,0,0,0.6));">
+    <defs>
+      <linearGradient id="body-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3a3a5c"/>
+        <stop offset="100%" stop-color="#1e1e36"/>
+      </linearGradient>
+      <linearGradient id="grip-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2e2e4a"/>
+        <stop offset="100%" stop-color="#1a1a30"/>
+      </linearGradient>
+      <radialGradient id="stick-grad" cx="50%" cy="40%" r="50%">
+        <stop offset="0%" stop-color="#5a5a7a"/>
+        <stop offset="100%" stop-color="#2e2e4a"/>
+      </radialGradient>
+      <radialGradient id="stick-active" cx="50%" cy="40%" r="50%">
+        <stop offset="0%" stop-color="#ffdd44"/>
+        <stop offset="100%" stop-color="#cc8800"/>
+      </radialGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+
+    <!-- Controller body: rounded rectangle with grip wings -->
+    <path d="M60,10 Q60,0 70,0 L330,0 Q340,0 340,10 L340,140 Q340,200 300,220 L260,220 Q240,210 240,190 L240,170 Q240,160 230,160 L170,160 Q160,160 160,170 L160,190 Q160,210 140,220 L100,220 Q60,200 60,140 Z" fill="url(#body-grad)" stroke="#555" stroke-width="2"/>
+
+    <!-- Left grip texture -->
+    <path d="M60,140 Q60,200 100,220 L100,220 Q80,210 75,190 L72,140" fill="url(#grip-grad)" opacity="0.5"/>
+    <!-- Right grip texture -->
+    <path d="M340,140 Q340,200 300,220 L300,220 Q320,210 325,190 L328,140" fill="url(#grip-grad)" opacity="0.5"/>
+
+    <!-- LEFT JOYSTICK -->
+    <g id="stick-left-zone" data-stick="left">
+      <circle cx="130" cy="90" r="42" fill="#222238" stroke="#444" stroke-width="1.5"/>
+      <circle id="stick-left-ring" cx="130" cy="90" r="40" fill="none" stroke="#3a3a5a" stroke-width="1" stroke-dasharray="4,4"/>
+      <circle id="stick-left-thumb" cx="130" cy="90" r="22" fill="url(#stick-grad)" stroke="#666" stroke-width="1.5" style="transition:cx 0.05s,cy 0.05s;"/>
+    </g>
+
+    <!-- RIGHT JOYSTICK -->
+    <g id="stick-right-zone" data-stick="right">
+      <circle cx="270" cy="90" r="42" fill="#222238" stroke="#444" stroke-width="1.5"/>
+      <circle id="stick-right-ring" cx="270" cy="90" r="40" fill="none" stroke="#3a3a5a" stroke-width="1" stroke-dasharray="4,4"/>
+      <circle id="stick-right-thumb" cx="270" cy="90" r="22" fill="url(#stick-grad)" stroke="#666" stroke-width="1.5" style="transition:cx 0.05s,cy 0.05s;"/>
+    </g>
+
+    <!-- FACE BUTTONS (diamond layout, right side) -->
+    <!-- Y (top) -->
+    <g class="face-btn" data-btn="y">
+      <circle cx="330" cy="30" r="14" fill="#2e2e4a" stroke="#666" stroke-width="1.5"/>
+      <text x="330" y="35" text-anchor="middle" fill="#aaa" font-size="13" font-family="sans-serif" font-weight="bold">Y</text>
+    </g>
+    <!-- A (bottom) -->
+    <g class="face-btn" data-btn="a">
+      <circle cx="330" cy="70" r="14" fill="#2e2e4a" stroke="#4caf50" stroke-width="1.5"/>
+      <text x="330" y="75" text-anchor="middle" fill="#4caf50" font-size="13" font-family="sans-serif" font-weight="bold">A</text>
+    </g>
+    <!-- X (left) -->
+    <g class="face-btn" data-btn="x">
+      <circle cx="310" cy="50" r="14" fill="#2e2e4a" stroke="#2196f3" stroke-width="1.5"/>
+      <text x="310" y="55" text-anchor="middle" fill="#2196f3" font-size="13" font-family="sans-serif" font-weight="bold">X</text>
+    </g>
+    <!-- B (right) -->
+    <g class="face-btn" data-btn="b">
+      <circle cx="350" cy="50" r="14" fill="#2e2e4a" stroke="#f44336" stroke-width="1.5"/>
+      <text x="350" y="55" text-anchor="middle" fill="#f44336" font-size="13" font-family="sans-serif" font-weight="bold">B</text>
+    </g>
+
+    <!-- Center status LED -->
+    <circle id="status-led" cx="200" cy="40" r="5" fill="#333" stroke="#555" stroke-width="1"/>
+  </svg>
+</div>
+
+<style>
+  .face-btn circle { transition: fill 0.1s, stroke-width 0.1s; }
+  .face-btn.active circle { fill: #ffcc00; stroke-width: 2.5; }
+  .face-btn.active text { fill: #1a1a2e; }
+  .face-btn.disabled { opacity: 0.3; pointer-events: none; }
+  #stick-left-zone.disabled, #stick-right-zone.disabled { opacity: 0.3; pointer-events: none; }
+</style>
+
+<script>
+(function() {
+  var remoteId = '{{remote_id}}';
+  var enabled = JSON.parse('{{enabled_json}}');
+  var display = JSON.parse('{{display_json}}');
+
+  // Apply display data
+  if (display.banner) document.getElementById('info-banner').textContent = display.banner;
+  var led = document.getElementById('status-led');
+  if (display.led_color) { led.setAttribute('fill', display.led_color); }
+
+  // Disable unavailable inputs
+  if (enabled.indexOf('stick_left') < 0) document.getElementById('stick-left-zone').classList.add('disabled');
+  if (enabled.indexOf('stick_right') < 0) document.getElementById('stick-right-zone').classList.add('disabled');
+  document.querySelectorAll('.face-btn').forEach(function(b) {
+    if (enabled.indexOf('btn_' + b.dataset.btn) < 0) b.classList.add('disabled');
+  });
+
+  // --- Joystick touch handling ---
+  var sticks = { left: {cx:130,cy:90}, right: {cx:270,cy:90} };
+  var activeSticks = {}; // touchId → {stick, thumb, cx, cy}
+  var svg = document.querySelector('svg');
+  var sendInterval = {};
+
+  function svgPoint(touch) {
+    var pt = svg.createSVGPoint();
+    pt.x = touch.clientX; pt.y = touch.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+  ['left','right'].forEach(function(side) {
+    var zone = document.getElementById('stick-' + side + '-zone');
+    var thumb = document.getElementById('stick-' + side + '-thumb');
+    var cx = sticks[side].cx, cy = sticks[side].cy, radius = 30;
+
+    zone.addEventListener('touchstart', function(e) {
+      e.preventDefault();
+      var t = e.changedTouches[0];
+      activeSticks[t.identifier] = { side: side, thumb: thumb, cx: cx, cy: cy };
+      thumb.setAttribute('fill', 'url(#stick-active)');
+    });
+  });
+
+  document.addEventListener('touchmove', function(e) {
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      var s = activeSticks[t.identifier];
+      if (!s) continue;
+      var pt = svgPoint(t);
+      var dx = clamp(pt.x - s.cx, -30, 30);
+      var dy = clamp(pt.y - s.cy, -30, 30);
+      s.thumb.setAttribute('cx', s.cx + dx);
+      s.thumb.setAttribute('cy', s.cy + dy);
+      // Normalize to -1..1
+      window.send({ type: 'stick', remote_id: remoteId, stick: s.side, x: +(dx/30).toFixed(2), y: +(dy/30).toFixed(2) });
+    }
+  });
+
+  document.addEventListener('touchend', function(e) {
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      var s = activeSticks[t.identifier];
+      if (!s) continue;
+      s.thumb.setAttribute('cx', s.cx);
+      s.thumb.setAttribute('cy', s.cy);
+      s.thumb.setAttribute('fill', 'url(#stick-grad)');
+      window.send({ type: 'stick', remote_id: remoteId, stick: s.side, x: 0, y: 0 });
+      delete activeSticks[t.identifier];
+    }
+  });
+
+  // --- Face button handling ---
+  document.querySelectorAll('.face-btn').forEach(function(btn) {
+    var name = btn.dataset.btn;
+    btn.addEventListener('touchstart', function(e) {
+      e.preventDefault();
+      btn.classList.add('active');
+      window.send({ type: 'button', remote_id: remoteId, button: name, pressed: true });
+    });
+    btn.addEventListener('touchend', function(e) {
+      e.preventDefault();
+      btn.classList.remove('active');
+      window.send({ type: 'button', remote_id: remoteId, button: name, pressed: false });
+    });
+  });
+
+  // --- State updates via onGameData ---
+  window.onGameData = function(data) {
+    if (data.banner) document.getElementById('info-banner').textContent = data.banner;
+    if (data.led_color) led.setAttribute('fill', data.led_color);
+  };
+})();
+</script>

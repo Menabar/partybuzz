@@ -1,0 +1,25 @@
+{
+  "id": "close_enough",
+  "title": "Close Enough",
+  "description": "Drawing & labeling guessing game",
+  "version": "0.1.0",
+  "playable": false,
+  "dev": {
+    "status": "skeleton",
+    "done": [
+      "Phase enum (START, DRAW, LABEL, VOTING, VOTING_RESULTS, END)",
+      "Session loop structure (phase routing)",
+      "Basic phase transition logic (label/draw alternation)"
+    ],
+    "todo": [
+      "Game logic (drawing storage, label matching, scoring)",
+      "Drawing input handling (receive canvas data from phone)",
+      "Label input handling (receive text from phone)",
+      "Voting logic (players vote on best match)",
+      "Phone screens (drawing canvas, label input, voting, results)",
+      "TV display",
+      "handle_player_message() implementation",
+      "Integration tests"
+    ]
+  }
+}

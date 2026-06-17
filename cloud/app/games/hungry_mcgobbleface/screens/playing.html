@@ -1,0 +1,68 @@
+<style>
+    .hud { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; }
+    .hud-role { font-size:1rem; font-weight:bold; }
+    .hud-timer { font-size:0.9rem; opacity:0.7; }
+    .powered-msg { color:#ffcc00; font-weight:bold; margin-bottom:0.5rem; font-size:0.9rem; }
+    .caught-msg { color:#ff6b6b; font-weight:bold; margin-bottom:0.5rem; }
+    .score-display { font-size:1.5rem; font-weight:bold; margin-bottom:1rem; }
+    .dpad { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; max-width:240px; margin:0 auto; }
+    .dpad-btn {
+        padding:1.2rem; font-size:1.5rem; font-weight:bold;
+        border:none; border-radius:12px; cursor:pointer;
+        background:linear-gradient(45deg,#ffcc00,#ff6600);
+        color:#000; font-family:inherit;
+    }
+    .dpad-btn:active { transform:scale(0.95); }
+    .dpad-spacer { visibility:hidden; }
+</style>
+
+<div class="card">
+    <div class="hud">
+        <span class="hud-role" id="roleLabel"></span>
+        <span class="hud-timer" id="timer">60s</span>
+    </div>
+    <p class="powered-msg" id="poweredMsg" style="display:none;">POWERED UP!</p>
+    <p class="caught-msg" id="caughtMsg" style="display:none;">Caught!</p>
+    <p class="score-display">Score: <span id="scoreVal">0</span></p>
+
+    <div class="dpad">
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" data-dir="up">^</button>
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" data-dir="left">&lt;</button>
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" data-dir="right">&gt;</button>
+        <div class="dpad-spacer"></div>
+        <button class="dpad-btn" data-dir="down">v</button>
+        <div class="dpad-spacer"></div>
+    </div>
+</div>
+
+<script>
+    const role = '{{role}}';
+    const roleLabel = document.getElementById('roleLabel');
+    roleLabel.textContent = role === 'pacman' ? 'Pacman' : 'Ghost';
+    roleLabel.style.color = role === 'pacman' ? '#ffcc00' : '#cc66ff';
+
+    const scoreVal = document.getElementById('scoreVal');
+    const timer = document.getElementById('timer');
+    const poweredMsg = document.getElementById('poweredMsg');
+    const caughtMsg = document.getElementById('caughtMsg');
+
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            window.send({ type: 'direction', dir: btn.dataset.dir });
+        });
+    });
+
+    window.onGameData = (msg) => {
+        if (msg.score !== undefined) scoreVal.textContent = msg.score;
+        if (msg.time_left !== undefined) timer.textContent = Math.ceil(msg.time_left) + 's';
+        poweredMsg.style.display = msg.powered ? 'block' : 'none';
+        if (msg.alive === false) {
+            caughtMsg.style.display = 'block';
+        } else {
+            caughtMsg.style.display = 'none';
+        }
+    };
+</script>

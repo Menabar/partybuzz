@@ -1,0 +1,9 @@
+{
+  "id": "fun_facts",
+  "title": "Fun Facts",
+  "description": "Random facts on a trippy background",
+  "version": "1.0.0",
+  "playable": true,
+  "free": true,
+  "category": "scene"
+}

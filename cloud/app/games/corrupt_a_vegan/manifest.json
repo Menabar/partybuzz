@@ -1,0 +1,18 @@
+{
+  "id": "corrupt_a_vegan",
+  "title": "Corrupt A Vegan",
+  "description": "Mafia-style role & voting elimination",
+  "version": "1.0.0",
+  "playable": true,
+  "dev": {
+    "status": "complete",
+    "done": [
+      "Game logic (assign_roles, voting, win conditions)",
+      "Session loop (role_reveal, voting, results, end phases)",
+      "Phone screens (role, voting, voted, result)",
+      "TV display (lobby, voting, result, end)",
+      "Integration tests (3-layer)"
+    ],
+    "todo": []
+  }
+}

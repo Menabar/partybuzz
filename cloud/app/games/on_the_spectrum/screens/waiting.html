@@ -1,0 +1,38 @@
+<style>
+    .role-badge {
+        display: inline-block; background: rgba(252,163,17,0.15); border: 1px solid rgba(252,163,17,0.3);
+        border-radius: 10px; padding: 4px 12px; font-size: 0.8rem; color: #fca311; margin-bottom: 0.75rem;
+    }
+    .spectrum-bar {
+        height: 20px; border-radius: 10px; margin: 0.75rem 0 0.25rem;
+        background: linear-gradient(to right, #e74c3c, #f39c12, #2ecc71, #3498db, #9b59b6);
+        opacity: 0.5;
+    }
+    .spectrum-labels { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.4; }
+    .waiting-dots::after {
+        content: ''; animation: dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes dots {
+        0% { content: ''; }
+        25% { content: '.'; }
+        50% { content: '..'; }
+        75% { content: '...'; }
+    }
+</style>
+
+<div class="card" style="padding: 1.5rem; text-align: center;">
+    <div style="opacity: 0.5; font-size: 0.8rem; margin-bottom: 0.5rem;">Round {{round_num}} of {{total_rounds}}</div>
+    <div class="role-badge">{{your_role}}</div>
+
+    <h2 style="font-size: 1.2rem; margin-bottom: 0.5rem;">{{question_text}}</h2>
+
+    <div class="spectrum-bar"></div>
+    <div class="spectrum-labels">
+        <span>{{low_label}}</span>
+        <span>{{high_label}}</span>
+    </div>
+
+    <p style="margin-top: 1.5rem; opacity: 0.6;">
+        <span class="waiting-dots">{{status_text}}</span>
+    </p>
+</div>

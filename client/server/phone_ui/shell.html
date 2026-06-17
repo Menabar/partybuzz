@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Party Buzz</title>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%; height: 100%;
+            font-family: 'Arial Black', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #screen {
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.5rem;
+        }
+        /* Shared styles available to all screens */
+        .card {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 340px;
+            width: 100%;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: linear-gradient(45deg, #ffcc00, #ff6600);
+            color: #000;
+            font-family: inherit;
+        }
+        .btn:disabled { opacity: 0.5; }
+        .btn:active { transform: scale(0.97); }
+        .error-text { color: #ff6b6b; font-size: 0.9rem; margin-top: 0.5rem; }
+        .muted { opacity: 0.5; font-size: 0.8rem; }
+        .label { font-size: 0.9rem; opacity: 0.5; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div id="screen">
+        <p class="muted">Connecting...</p>
+    </div>
+
+    <script>
+        let ws = null;
+
+        // Stable per-device identity — lets the server restore this player's
+        // slot and game state if the connection drops and we rejoin.
+        let deviceToken = null;
+        try {
+            deviceToken = localStorage.getItem('pb_device_token');
+            if (!deviceToken) {
+                deviceToken = (crypto.randomUUID) ? crypto.randomUUID()
+                    : String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+                localStorage.setItem('pb_device_token', deviceToken);
+            }
+        } catch (e) {
+            // localStorage unavailable (private mode) — rejoin won't restore identity
+            deviceToken = null;
+        }
+
+        function connect() {
+            const host = location.host || 'localhost:8001';
+            const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${proto}//${host}/phone/ws`);
+
+            ws.onopen = () => {
+                console.log('[phone] connected');
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const msg = JSON.parse(event.data);
+                    if (msg.type === 'screen') {
+                        loadScreen(msg.html);
+                    } else {
+                        if (window.onGameData) window.onGameData(msg);
+                    }
+                } catch (err) {
+                    console.error('[phone] parse error:', err);
+                }
+            };
+
+            ws.onclose = () => {
+                console.log('[phone] disconnected, reconnecting...');
+                setTimeout(connect, 1000);
+            };
+
+            ws.onerror = (err) => {
+                console.error('[phone] ws error:', err);
+                ws.close();
+            };
+        }
+
+        function loadScreen(html) {
+            const container = document.getElementById('screen');
+            window.onGameData = null;
+            container.innerHTML = html;
+
+            // innerHTML doesn't execute <script> tags — eval each one fresh.
+            // Using new Function avoids browser deduplication of identical inline
+            // scripts, which silently skips re-execution on subsequent loads.
+            container.querySelectorAll('script').forEach(old => {
+                try {
+                    new Function(old.textContent)();
+                } catch (e) {
+                    console.error('[phone] screen script error:', e);
+                }
+                old.remove();
+            });
+        }
+
+        window.send = (msg) => {
+            if (msg.type === 'join' && deviceToken) msg.token = deviceToken;
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                try {
+                    ws.send(JSON.stringify(msg));
+                } catch (e) {
+                    console.warn('[phone] send failed:', e.message, msg.type);
+                }
+            } else {
+                console.warn('[phone] WebSocket not open, dropped:', msg.type);
+            }
+        };
+
+        connect();
+    </script>
+</body>
+</html>

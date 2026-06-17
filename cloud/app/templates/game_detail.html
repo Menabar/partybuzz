@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ game.title }} — PartyBuzz{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 640px;">
+    <a href="/catalog" style="color: var(--text-muted);">&larr; Back to catalog</a>
+
+    <div class="card mt-2">
+        <h2 style="color: var(--accent); margin-bottom: 0.5rem;">{{ game.title }}</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">{{ game.description }}</p>
+
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+            {% if is_free %}
+                <span class="badge badge-free">Free</span>
+            {% elif game.playable %}
+                <span class="badge badge-playable">Playable</span>
+            {% else %}
+                <span class="badge badge-wip">Coming Soon</span>
+            {% endif %}
+            <span class="version">v{{ game.version }}</span>
+        </div>
+
+        {% if message %}
+        <div class="alert alert-success">{{ message }}</div>
+        {% endif %}
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        {% if is_free %}
+            <p style="color: var(--success); margin-bottom: 1rem;">
+                {% if is_scene %}This scene is free.{% else %}This game is free.{% endif %}
+            </p>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+                Select it from the TV to start.
+            </p>
+        {% elif owned %}
+            <p style="color: var(--success); margin-bottom: 1rem;">You own this game.</p>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+                Select it from the TV to start playing.
+            </p>
+        {% elif user %}
+            <form method="POST" action="/catalog/{{ game.id }}/purchase">
+                <button type="submit" class="btn btn-primary">Purchase</button>
+            </form>
+        {% else %}
+            <p style="color: var(--text-muted); margin-bottom: 1rem;">
+                <a href="/login">Log in</a> or <a href="/register">create an account</a> to purchase.
+            </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

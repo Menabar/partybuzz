@@ -1,0 +1,121 @@
+<style>
+    .avatar-preview {
+        width: 72px; height: 72px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2.2rem;
+        border: 3px solid rgba(255,255,255,0.4);
+        margin: 0 auto 0.75rem;
+        transition: background 0.2s;
+    }
+    .name-input {
+        padding: 0.6rem; font-size: 1.1rem; text-align: center;
+        width: 100%; border-radius: 10px;
+        border: 2px solid rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.1);
+        color: #fff; outline: none;
+        margin-bottom: 0.75rem;
+        font-family: inherit;
+    }
+    .name-input::placeholder { color: rgba(255,255,255,0.3); }
+    .picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-bottom: 0.5rem; }
+    .emoji-btn {
+        width: 36px; height: 36px; font-size: 1.2rem;
+        border-radius: 8px; border: 2px solid transparent;
+        background: rgba(255,255,255,0.05); cursor: pointer;
+    }
+    .emoji-btn.selected { border-color: #fff; background: rgba(255,255,255,0.2); }
+    .color-btn {
+        width: 28px; height: 28px; border-radius: 50%;
+        border: 3px solid transparent; cursor: pointer;
+        outline: none;
+    }
+    .color-btn.selected { border-color: #fff; outline: 2px solid rgba(255,255,255,0.4); outline-offset: 2px; }
+    .colors { display: flex; gap: 6px; justify-content: center; margin-bottom: 1rem; }
+</style>
+
+<div class="card">
+    <p class="label">Joined!</p>
+    <h2 style="margin-bottom:1rem;">Customize</h2>
+
+    <div class="avatar-preview" id="avatarPreview"></div>
+
+    <input type="text" id="nameInput" class="name-input" maxlength="20" placeholder="Your name">
+
+    <div class="picker" id="emojiPicker"></div>
+    <div class="colors" id="colorPicker"></div>
+
+    <button id="saveBtn" class="btn">Save</button>
+    <p class="muted" id="statusText">Waiting for host to start...</p>
+</div>
+
+<script>
+    const EMOJIS = ["🐱","🐶","🦊","🐸","🐵","🐼","🦁","🐮","🐷","🐔","🐙","🦄"];
+    const COLORS = ["#ff6b6b","#ffcc00","#4cff4c","#4cabff","#cc66ff","#ff9f43","#00d2d3","#ff6bcb"];
+
+    let selectedEmoji = EMOJIS[0];
+    let selectedColor = COLORS[0];
+    let saved = false;
+
+    const preview = document.getElementById('avatarPreview');
+    const nameInput = document.getElementById('nameInput');
+    const saveBtn = document.getElementById('saveBtn');
+    const statusText = document.getElementById('statusText');
+
+    function updatePreview() {
+        preview.textContent = selectedEmoji;
+        preview.style.background = selectedColor;
+    }
+
+    function buildPickers() {
+        const ep = document.getElementById('emojiPicker');
+        EMOJIS.forEach(e => {
+            const btn = document.createElement('button');
+            btn.className = 'emoji-btn' + (e === selectedEmoji ? ' selected' : '');
+            btn.textContent = e;
+            btn.addEventListener('click', () => {
+                selectedEmoji = e;
+                saved = false;
+                saveBtn.textContent = 'Save';
+                ep.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                updatePreview();
+            });
+            ep.appendChild(btn);
+        });
+
+        const cp = document.getElementById('colorPicker');
+        COLORS.forEach(c => {
+            const btn = document.createElement('button');
+            btn.className = 'color-btn' + (c === selectedColor ? ' selected' : '');
+            btn.style.background = c;
+            btn.addEventListener('click', () => {
+                selectedColor = c;
+                saved = false;
+                saveBtn.textContent = 'Save';
+                cp.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                updatePreview();
+            });
+            cp.appendChild(btn);
+        });
+    }
+
+    nameInput.addEventListener('input', () => {
+        saved = false;
+        saveBtn.textContent = 'Save';
+    });
+
+    saveBtn.addEventListener('click', () => {
+        window.send({
+            type: 'set_name',
+            name: nameInput.value.trim(),
+            avatar: { emoji: selectedEmoji, color: selectedColor }
+        });
+        saved = true;
+        saveBtn.textContent = 'Saved!';
+    });
+
+    buildPickers();
+    updatePreview();
+</script>

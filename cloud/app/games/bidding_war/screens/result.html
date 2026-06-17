@@ -1,0 +1,60 @@
+<style>
+    .result-card {
+        border-radius: 16px;
+        padding: 1.25rem;
+        margin: 0.75rem 0;
+        text-align: center;
+    }
+    .result-card.prize {
+        background: rgba(76, 255, 76, 0.1);
+        border: 2px solid rgba(76, 255, 76, 0.3);
+    }
+    .result-card.bomb {
+        background: rgba(255, 76, 76, 0.1);
+        border: 2px solid rgba(255, 76, 76, 0.3);
+    }
+    .standings-list {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0 0 0;
+    }
+    .standings-list li {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.4rem 0;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        font-size: 0.9rem;
+    }
+    .standings-list li:last-child { border-bottom: none; }
+</style>
+
+<div class="card" style="padding:1.5rem;">
+    <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; opacity:0.5; text-align:center;">Round {{round}} Result</p>
+
+    <div class="result-card {{result_class}}">
+        <p style="font-size:1.1rem; font-weight:bold;">{{winner_name}} won the bid!</p>
+        <p style="opacity:0.7; font-size:0.9rem;">Paid {{winner_bid}} coins</p>
+        <p style="font-size:1.5rem; font-weight:bold; margin-top:0.5rem;">{{result_text}}</p>
+    </div>
+
+    <div style="background:rgba(255,204,0,0.08); border:1px solid rgba(255,204,0,0.25); border-radius:12px; padding:0.75rem 1rem; margin-top:0.75rem;">
+        <p style="font-size:0.7rem; text-transform:uppercase; letter-spacing:1px; opacity:0.5; margin-bottom:0.25rem;">Standings</p>
+        <ul class="standings-list" id="standingsList"></ul>
+    </div>
+</div>
+
+<script>
+    const standings = JSON.parse('{{standings_json}}');
+    const list = document.getElementById('standingsList');
+    standings.forEach(function(p, i) {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = (i === 0 ? '\uD83D\uDC51 ' : '') + p.name;
+        const stats = document.createElement('span');
+        stats.style.opacity = '0.7';
+        stats.textContent = p.points + ' pts | ' + p.coins + ' coins';
+        li.appendChild(name);
+        li.appendChild(stats);
+        list.appendChild(li);
+    });
+</script>

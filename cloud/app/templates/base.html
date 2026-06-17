@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PartyBuzz{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <a href="/" class="logo">PartyBuzz</a>
+        <div class="links">
+            <a href="/catalog">Games</a>
+            {% if user %}
+                <a href="/dashboard">Dashboard</a>
+                <a href="/logout" class="btn btn-secondary btn-small">Log out</a>
+            {% else %}
+                <a href="/login" class="btn btn-secondary btn-small">Log in</a>
+                <a href="/register" class="btn btn-primary btn-small">Sign up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <footer>PartyBuzz &mdash; Party games for everyone.</footer>
+</body>
+</html>
